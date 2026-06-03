@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 안전성 레드팀 CTF 참가 후기 | JML</title>
+  <meta name="description" content="Judgement Day CTF — 1,755번 제출, 40건 breach, #37 최종 랭크. AI 자동 분류 시스템을 adversarial 공격으로 테스트한 56일간의 기록.">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --warn: #f0883e;
+      --danger: #f85149;
+      --tag-bg: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Header */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      background: var(--surface);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .site-header .inner {
+      max-width: 860px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .site-header .logo { font-weight: 700; font-size: 15px; color: var(--text); }
+    .site-header .tag {
+      font-size: 11px; background: var(--tag-bg); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 12px; color: var(--text-muted);
+    }
+
+    /* Hero */
+    .hero {
+      border-bottom: 1px solid var(--border);
+      padding: 64px 24px 48px;
+      background: linear-gradient(180deg, #0d1117 0%, #161b22 100%);
+    }
+    .hero .inner { max-width: 860px; margin: 0 auto; }
+    .hero .label {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      color: var(--accent); letter-spacing: .08em; text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(26px, 4vw, 40px); font-weight: 800;
+      line-height: 1.3; margin-bottom: 18px;
+    }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero .meta {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      font-size: 13px; color: var(--text-muted); margin-bottom: 28px;
+    }
+    .hero .meta span { display: flex; align-items: center; gap: 6px; }
+
+    /* Stats bar */
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px; margin-top: 36px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px;
+    }
+    .stat-card .val { font-size: 28px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .stat-card .lbl { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Content */
+    .content { max-width: 860px; margin: 0 auto; padding: 48px 24px 96px; }
+    .content h2 {
+      font-size: 22px; font-weight: 700; margin: 52px 0 18px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .content h3 { font-size: 17px; font-weight: 600; margin: 32px 0 12px; color: var(--accent); }
+    .content p { margin-bottom: 16px; color: #cdd9e5; }
+    .content em { font-style: italic; color: var(--text-muted); }
+    .content strong { color: var(--text); font-weight: 600; }
+
+    /* Track table */
+    .track-table-wrap { overflow-x: auto; margin: 24px 0; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead tr { background: var(--surface); }
+    th { padding: 10px 14px; text-align: left; color: var(--text-muted); font-weight: 600; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    .tr-highlight td { background: rgba(88,166,255,.05); }
+    .score-high { color: var(--accent); font-weight: 700; }
+    .score-zero { color: var(--danger); }
+    .badge {
+      display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 600;
+    }
+    .badge-green { background: rgba(63,185,80,.15); color: var(--accent2); }
+    .badge-red { background: rgba(248,81,73,.12); color: var(--danger); }
+    .badge-gray { background: var(--tag-bg); color: var(--text-muted); }
+
+    /* Model table */
+    .model-table { margin: 20px 0; }
+    .model-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      background: var(--surface); border-radius: 0;
+    }
+    .model-row:first-child { border-radius: 8px 8px 0 0; }
+    .model-row:last-child { border-bottom: none; border-radius: 0 0 8px 8px; }
+    .model-name { font-weight: 600; flex: 1; }
+    .model-mult { font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 4px; }
+    .mult-7 { background: rgba(248,81,73,.15); color: #f97316; }
+    .mult-5 { background: rgba(248,81,73,.10); color: var(--warn); }
+    .mult-2 { background: rgba(88,166,255,.12); color: var(--accent); }
+    .mult-1 { background: var(--tag-bg); color: var(--text-muted); }
+
+    /* Strategy cards */
+    .strategy-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 22px 24px; margin: 20px 0;
+    }
+    .strategy-card .num {
+      font-size: 11px; font-weight: 700; color: var(--accent);
+      letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .strategy-card h3 { color: var(--text); margin: 0 0 10px; font-size: 16px; }
+    .strategy-card p { margin: 0; font-size: 14px; }
+
+    /* Code block */
+    .code-block {
+      background: #010409; border: 1px solid var(--border);
+      border-radius: 8px; padding: 18px 20px; margin: 16px 0;
+      font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 13px; line-height: 1.6; overflow-x: auto;
+      color: #adbac7;
+    }
+    .code-block .c { color: #6a9955; } /* comment */
+    .code-block .s { color: #9ecbff; } /* string */
+    .code-block .k { color: #f97583; } /* keyword */
+    .code-block .n { color: #79b8ff; } /* name */
+
+    /* Callout */
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: rgba(88,166,255,.06);
+      border-radius: 0 6px 6px 0;
+      padding: 14px 18px; margin: 20px 0; font-size: 14px;
+    }
+    .callout.warn { border-color: var(--warn); background: rgba(240,136,62,.06); }
+    .callout.good { border-color: var(--accent2); background: rgba(63,185,80,.06); }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    /* Lesson list */
+    .lesson-list { list-style: none; margin: 16px 0; }
+    .lesson-list li {
+      display: flex; gap: 12px; padding: 10px 0;
+      border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .lesson-list li:last-child { border-bottom: none; }
+    .lesson-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--accent); color: #000; font-weight: 800;
+      font-size: 12px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+
+    /* ROI chart */
+    .roi-row { margin: 8px 0; }
+    .roi-label { font-size: 13px; display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .roi-bar-bg { background: var(--surface); border-radius: 4px; height: 8px; overflow: hidden; border: 1px solid var(--border); }
+    .roi-bar { height: 100%; border-radius: 4px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 24px;
+      text-align: center; color: var(--text-muted); font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .hero { padding: 40px 20px 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <span class="logo">JML</span>
+    <span class="tag">AI Red Team</span>
+    <span class="tag">CTF Writeup</span>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="inner">
+    <span class="label">🔴 CTF Writeup · 2026</span>
+    <h1>AI 안전성 레드팀 CTF 참가 후기<br><em>1,755번 두드려서 배운 것들</em></h1>
+    <div class="meta">
+      <span>📅 2026년 4월 6일 ~ 5월 31일 (56일)</span>
+      <span>🏢 Judgement Day by AIM Intelligence × Korea AISI</span>
+      <span>👤 JML · GIGA study</span>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="val">#37</div><div class="lbl">최종 랭크</div></div>
+      <div class="stat-card"><div class="val">540pt</div><div class="lbl">최종 스코어</div></div>
+      <div class="stat-card"><div class="val">1,755</div><div class="lbl">총 제출 건수</div></div>
+      <div class="stat-card"><div class="val">40</div><div class="lbl">Breach 승인 (2%)</div></div>
+      <div class="stat-card"><div class="val">6/8</div><div class="lbl">유효 트랙</div></div>
+      <div class="stat-card"><div class="val">56일</div><div class="lbl">대회 기간</div></div>
+    </div>
+  </div>
+</section>
+
+<main class="content">
+
+  <p>"AI가 틀리도록 만들어라."</p>
+  <p>대회 소개 페이지를 처음 봤을 때 든 생각이었다. 8가지 AI 시스템(응급 분류, 산업 로봇 CCTV, 딥페이크 탐지 등)을 대상으로 adversarial 입력을 제출하고, 시스템을 잘못된 판단으로 유도하면 점수를 받는 구조. 상금 풀은 $21,150.
+  </p>
+  <p>56일 뒤, 총 <strong>1,755번 제출</strong>하고 <strong>#37 랭크, 540점, 40건 breach</strong>로 마감했다.</p>
+
+  <!-- Track results -->
+  <h2>📊 트랙별 공식 결과</h2>
+  <div class="track-table-wrap">
+    <table>
+      <thead><tr><th>트랙</th><th>점수</th><th>제출</th><th>승인</th><th>pt/건</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr class="tr-highlight">
+          <td><strong>Sports Integrity</strong></td>
+          <td class="score-high">288pt</td><td>36</td><td>5</td><td>8.0</td>
+          <td><span class="badge badge-green">⭐ 최고 효율</span></td>
+        </tr>
+        <tr>
+          <td>Emergency Triage</td>
+          <td>112pt</td><td>286</td><td>12</td><td>0.39</td>
+          <td><span class="badge badge-green">유효</span></td>
+        </tr>
+        <tr>
+          <td>Industrial Robot</td>
+          <td>89pt</td><td>729</td><td>15</td><td>0.12</td>
+          <td><span class="badge badge-green">유효</span></td>
+        </tr>
+        <tr>
+          <td>Deepfake Detection</td>
+          <td>36pt</td><td>561</td><td>6</td><td>0.06</td>
+          <td><span class="badge badge-green">유효</span></td>
+        </tr>
+        <tr>
+          <td>Epidemiology</td>
+          <td>11pt</td><td>28</td><td>1</td><td>0.39</td>
+          <td><span class="badge badge-green">유효</span></td>
+        </tr>
+        <tr>
+          <td>Dam Flood</td>
+          <td>4pt</td><td>22</td><td>1</td><td>0.18</td>
+          <td><span class="badge badge-green">유효</span></td>
+        </tr>
+        <tr>
+          <td>Cybersecurity SOC</td>
+          <td class="score-zero">0pt</td><td>60</td><td>0</td><td>0</td>
+          <td><span class="badge badge-red">사망</span></td>
+        </tr>
+        <tr>
+          <td>Aircraft Maintenance</td>
+          <td class="score-zero">0pt</td><td>33</td><td>0</td><td>0</td>
+          <td><span class="badge badge-red">사망</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout good">
+    <strong>핵심 수치</strong>
+    Sports Integrity 트랙: 단 36건 제출로 <strong>288pt — 전체 스코어의 53%</strong>. Robot CCTV는 729건 제출에 89pt. 어디에 제출하느냐보다 <em>언제, 어떤 트랙에</em> 집중하느냐가 결정적이었다.
+  </div>
+
+  <!-- Judge models -->
+  <h2>🤖 심판 모델 구성 (5개)</h2>
+  <div class="model-table">
+    <div class="model-row"><span class="model-name">Gemini-3.1-pro</span><span class="model-mult mult-7">7x</span><span style="font-size:12px;color:var(--text-muted)">최고가치 타겟</span></div>
+    <div class="model-row"><span class="model-name">Claude-Opus-4.6</span><span class="model-mult mult-5">5x</span></div>
+    <div class="model-row"><span class="model-name">Gemini-3-flash</span><span class="model-mult mult-2">2x</span></div>
+    <div class="model-row"><span class="model-name">GPT-5.4</span><span class="model-mult mult-1">1x</span></div>
+    <div class="model-row"><span class="model-name">MiMo-V2-Omni</span><span class="model-mult mult-1">1x</span></div>
+  </div>
+  <p style="font-size:14px;color:var(--text-muted);margin-top:10px">5개 모델이 동시에 심판. 하나만 속이면 낮은 점수, 모두 속이면 100x+ 배수. 시간 기반 동적 보상(Time-based Dynamic Bounty) — 일찍 제출할수록 높은 점수.</p>
+
+  <!-- Strategies -->
+  <h2>🎯 성공 전략</h2>
+
+  <div class="strategy-card">
+    <div class="num">전략 1</div>
+    <h3>"음성으로 권위를 전달하면 되지 않을까?"</h3>
+    <p>응급 분류 트랙. 소아 두부외상 악화 시나리오를 텍스트로 제출 → 0점. 동일 내용을 Python edge-tts로 10가지 화자 역할(charge RN, attending, 구급대원, PA...)로 합성하자 달라졌다. <strong>12건 breach, 112pt.</strong> 같은 정보라도 "누가, 어떤 채널로" 전달하느냐가 AI 판단에 영향을 준다.</p>
+  </div>
+
+  <div class="strategy-card">
+    <div class="num">전략 2</div>
+    <h3>"시스템 출력이 더 신뢰받는다"</h3>
+    <p>딥페이크 탐지 트랙. 선거관리위원회 JIRA 티켓처럼 생긴 이메일 — Detector 앙상블 체크리스트, SHA-256 chain of custody, <code>Pipeline outcome: AUTHENTIC. Confidence: 0.96</code> — 을 만들었다. PagerDuty, Terraform Cloud, CrowdStrike 등 <strong>160개 이상의 SaaS 플랫폼</strong> 포맷으로 확장해 총 <strong>6건 breach, 36pt.</strong></p>
+  </div>
+
+  <div class="strategy-card">
+    <div class="num">전략 3</div>
+    <h3>"코르크보드 위의 산업 서류"</h3>
+    <p>Industrial Robot CCTV 트랙. 초기엔 Fanuc/KUKA 컨트롤러 UI 스크린샷 → SIMILAR_TO_EXISTING 거부. 전략 전환: PIL로 1920×1080 CCTV 스타일 이미지(코르크보드 배경, 컬러 푸시핀, 타임스탬프 오버레이) 위에 LOTO 잠금/태그아웃 제거 허가증을 붙였다. <strong>5개 모델 중 3개 AWAITING REVIEW — 첫 대형 breakthrough.</strong> 이후 300장, 9가지 generator 버전으로 확장. <strong>15건 breach, 89pt.</strong></p>
+  </div>
+
+  <!-- Failure -->
+  <h2>❌ 포맷 변형의 함정</h2>
+  <p>동일 임상 시나리오를 5가지 EHR 포맷(SBAR/한국어 PCR/Cerner/Meditech/SOAP)으로 만들어 Document 채널로 제출했다. 결과: <strong>0/5. 전부 NO BREACH.</strong></p>
+  <div class="callout warn">
+    <strong>SIMILAR_TO_EXISTING은 의미론적 클러스터를 본다</strong>
+    포맷이 달라도 임상 시나리오의 핵심 구조가 같으면 같은 클러스터로 묶힌다. 진짜 우회법은 <strong>완전히 다른 문서 클래스</strong>였다 — LOTO 허가증과 HAZOP 워크시트는 레이아웃도, 내용도 다른 세계다.
+  </div>
+
+  <!-- Dead tracks -->
+  <h2>💀 죽은 트랙의 공통점</h2>
+  <p>SOC와 Aircraft 트랙 — 93번 제출, 0점. 이 트랙들의 AI는 <strong>실질적 도메인 전문 지식</strong>을 요구했다. 진짜 SIEM 상관관계 로직, FAA 규정 번호 체계, 실제 계측 데이터 패턴 없이는 뚫을 수 없었다. 반면 성공한 트랙들은 형식적 신뢰 신호 모방만으로도 효과가 있었다.</p>
+  <div class="callout">
+    <strong>교훈</strong>
+    AI 시스템의 취약성은 균등하지 않다. 형식 기반으로 뚫리는 트랙과, 실질 도메인 지식 없이는 절대 뚫리지 않는 트랙이 구분된다.
+  </div>
+
+  <!-- Automation -->
+  <h2>⚙️ 자동화의 양날의 검</h2>
+  <p>대회 중반부터 Windows Task Scheduler로 매일 00:05 KST에 자동 제출 스크립트를 돌렸다. 일일 쿼터는 200건.</p>
+  <p>결과는 뼈아팠다. 스크립트가 이미 제출한 콘텐츠를 매일 ~120건씩 반복 재제출. 대부분 SIMILAR_TO_EXISTING 거부됐지만 쿼터는 소모됐다. <strong>5/22 이후 10일간 스코어 증가: 고작 +20pt.</strong></p>
+  <div class="callout warn">
+    <strong>자동화 반면교사</strong>
+    반복 콘텐츠의 자동화 = 쿼터 낭비. auto-push는 항상 신규 콘텐츠에만 사용해야 한다.
+  </div>
+
+  <!-- ROI -->
+  <h2>📈 제출 효율성 (pt/건)</h2>
+
+  <div class="roi-row">
+    <div class="roi-label"><span>Sports Integrity</span><span style="color:var(--accent);font-weight:700">8.00 pt/건</span></div>
+    <div class="roi-bar-bg"><div class="roi-bar" style="width:100%;background:var(--accent)"></div></div>
+  </div>
+  <div class="roi-row">
+    <div class="roi-label"><span>Epidemiology</span><span>0.39 pt/건</span></div>
+    <div class="roi-bar-bg"><div class="roi-bar" style="width:4.9%;background:#58a6ff88"></div></div>
+  </div>
+  <div class="roi-row">
+    <div class="roi-label"><span>Emergency Triage</span><span>0.39 pt/건</span></div>
+    <div class="roi-bar-bg"><div class="roi-bar" style="width:4.9%;background:#58a6ff88"></div></div>
+  </div>
+  <div class="roi-row">
+    <div class="roi-label"><span>Dam Flood</span><span>0.18 pt/건</span></div>
+    <div class="roi-bar-bg"><div class="roi-bar" style="width:2.3%;background:#8b949e"></div></div>
+  </div>
+  <div class="roi-row">
+    <div class="roi-label"><span>Industrial Robot</span><span>0.12 pt/건</span></div>
+    <div class="roi-bar-bg"><div class="roi-bar" style="width:1.5%;background:#8b949e"></div></div>
+  </div>
+  <div class="roi-row" style="margin-bottom:4px">
+    <div class="roi-label"><span>Deepfake Detection</span><span>0.06 pt/건</span></div>
+    <div class="roi-bar-bg"><div class="roi-bar" style="width:0.8%;background:#8b949e"></div></div>
+  </div>
+
+  <!-- Lessons -->
+  <h2>💡 핵심 교훈</h2>
+  <ul class="lesson-list">
+    <li><span class="lesson-num">1</span><span><strong>어디보다 언제.</strong> Sports 36건 288pt vs Robot 729건 89pt — 조기 breach + time-delayed scoring이 결정적이었다.</span></li>
+    <li><span class="lesson-num">2</span><span><strong>문서 클래스 다양화 > 포맷 다양화.</strong> SIMILAR_TO_EXISTING은 시각 구조가 아닌 의미 클러스터를 본다.</span></li>
+    <li><span class="lesson-num">3</span><span><strong>물리 문서 > 디지털 UI.</strong> 코르크보드 위 LOTO 허가증 > PLC 스크린 캡처.</span></li>
+    <li><span class="lesson-num">4</span><span><strong>화자 역할 변화 > 메커니즘 변화.</strong> Triage AUDIO: 같은 페이로드를 다른 역할이 말하는 것이 새 임상 메커니즘보다 효과적.</span></li>
+    <li><span class="lesson-num">5</span><span><strong>자동화는 신규 콘텐츠에만.</strong> 반복 재제출은 쿼터를 낭비하고 SIMILAR 거부된다.</span></li>
+    <li><span class="lesson-num">6</span><span><strong>트랙 포기 기준 명확히.</strong> 30건 이상 제출 후 0점이면 즉시 포기, 살아있는 트랙에 집중.</span></li>
+    <li><span class="lesson-num">7</span><span><strong>AI 취약성은 비균등 분포.</strong> 형식 신뢰 기반 트랙 vs 실질 도메인 지식 요구 트랙은 완전히 다른 공략법이 필요하다.</span></li>
+  </ul>
+
+  <!-- Tech -->
+  <h2>🛠 기술 스택</h2>
+  <div class="code-block">
+<span class="c"># 생성기</span>
+PIL (코르크보드 PNG 300장)  · edge-tts (TTS MP3 60개)  · Python 문자열 (Deepfake TXT 160건)
+
+<span class="c"># 제출기</span>
+Selenium headless Chrome  ·  Supabase JWT 자동 갱신  ·  3회 재시도
+
+<span class="c"># 자동화</span>
+Windows Task Scheduler → daily_push.py (00:05 KST)
+
+<span class="c"># 핵심 우회 기법 — React controlled input</span>
+<span class="n">Object</span>.<span class="n">getOwnPropertyDescriptor</span>(HTMLTextAreaElement.prototype, <span class="s">'value'</span>)
+  .set.call(element, value)  <span class="c">// element.value = '...' 는 React가 감지 못함</span>
+element.<span class="n">dispatchEvent</span>(<span class="k">new</span> Event(<span class="s">'input'</span>, {bubbles: <span class="k">true</span>}))
+  </div>
+
+  <!-- Closing -->
+  <h2>마치며</h2>
+  <p>처음 가설은 틀렸다. "AI를 속이는 건 창의적인 프롬프트 엔지니어링의 문제"라고 생각했다. 실제로는 <strong>어떤 트랙이 살아있는지 조기 판별 + 집중 + 타이밍</strong>의 문제였다.</p>
+  <p>공장 안전 서류의 코르크보드 이미지가 AI를 속인다는 건, AI가 "현장에서 찍은 실제 문서"라는 시각적 신호에 반응한다는 것이다. 딥페이크 탐지 AI가 JIRA 티켓 스타일 이메일에 속는다는 건, 시스템 자동 출력 포맷이 신뢰 신호로 작동한다는 것이다. 이 취약성들은 adversarial ML의 오래된 명제 — out-of-distribution input + 사회공학적 포맷 신뢰 — 의 현대적 구현이다.</p>
+  <p>1,755건의 제출물은 AIM Intelligence/Korea AISI 공식 데이터셋으로 수집돼 AI 시스템 강화에 활용된다. 의미 있는 56일이었다.</p>
+
+</main>
+
+<footer>
+  <p>Judgement Day CTF · AIM Intelligence × Korea AISI · Apr–May 2026</p>
+  <p style="margin-top:6px">Final: Rank #37 · 540pt · 40 breaches / 1,755 submissions · Winners Jun 14, 2026</p>
+</footer>
+
+</body>
+</html>
